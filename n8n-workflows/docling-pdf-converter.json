@@ -1,0 +1,147 @@
+{
+  "name": "Docling PDF zu Markdown Konverter",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pdf-convert",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "docling-pdf-convert"
+    },
+    {
+      "parameters": {
+        "url": "http://docling-api:8000/api/v1/convert",
+        "sendBinaryData": true,
+        "options": {
+          "timeout": 60000
+        },
+        "headerParametersUi": {
+          "parameter": []
+        },
+        "queryParametersUi": {
+          "parameter": []
+        }
+      },
+      "id": "http-request-docling",
+      "name": "Docling API Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.status}}",
+              "operation": "equals",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "id": "if-success",
+      "name": "Konvertierung erfolgreich?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "url": "=http://docling-api:8000/api/v1/download/{{$json.output_file}}",
+        "options": {}
+      },
+      "id": "download-markdown",
+      "name": "Markdown herunterladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "response-success",
+      "name": "Erfolg Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1050, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 500,
+        "responseBody": "={\"error\": \"Konvertierung fehlgeschlagen\", \"details\": \"{{$json.message}}\"}",
+        "options": {}
+      },
+      "id": "response-error",
+      "name": "Fehler Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1050, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Docling API Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docling API Request": {
+      "main": [
+        [
+          {
+            "node": "Konvertierung erfolgreich?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konvertierung erfolgreich?": {
+      "main": [
+        [
+          {
+            "node": "Markdown herunterladen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fehler Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown herunterladen": {
+      "main": [
+        [
+          {
+            "node": "Erfolg Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

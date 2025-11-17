@@ -1,0 +1,23 @@
+# FastAPI und Server
+fastapi==0.109.2
+uvicorn[standard]==0.27.1
+python-multipart==0.0.9
+
+# Docling - Document Parsing
+docling==1.8.0
+docling-core==1.0.0
+
+# PDF Processing
+pypdfium2==4.26.0
+pdfplumber==0.11.0
+
+# OCR und Image Processing
+pytesseract==0.3.10
+Pillow==10.2.0
+
+# Utilities
+python-dotenv==1.0.1
+aiofiles==23.2.1
+
+# Logging und Monitoring
+loguru==0.7.2
